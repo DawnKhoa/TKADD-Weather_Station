@@ -1,0 +1,83 @@
+menu "TKADD Configuration"
+
+    config TKADD_DEVICE_ID
+        string "Device ID"
+        default "tkadd-node1"
+        help
+            Unique device identifier used in BLE advertising and telemetry payloads.
+
+    choice TKADD_OP_MODE
+        prompt "Operating Mode"
+        default TKADD_MODE_DEMO
+        help
+            Select DEMO (USB continuous + WebServer/Monitor) or LOGGER (Deep Sleep + BLE).
+
+        config TKADD_MODE_DEMO
+            bool "DEMO (USB continuous)"
+        config TKADD_MODE_LOGGER
+            bool "LOGGER (Deep Sleep)"
+    endchoice
+
+    menu "GPIO Pin Assignment"
+        config TKADD_I2C_SDA_GPIO
+            int "I2C SDA GPIO"
+            default 14
+
+        config TKADD_I2C_SCL_GPIO
+            int "I2C SCL GPIO"
+            default 13
+
+        config TKADD_LCD_CS_GPIO
+            int "LCD CS GPIO"
+            default 8
+
+        config TKADD_LCD_DC_GPIO
+            int "LCD DC GPIO"
+            default 18
+
+        config TKADD_LCD_RST_GPIO
+            int "LCD RST GPIO"
+            default 17
+
+        config TKADD_LCD_MOSI_GPIO
+            int "LCD MOSI GPIO"
+            default 16
+
+        config TKADD_LCD_CLK_GPIO
+            int "LCD CLK GPIO"
+            default 15
+    endmenu
+
+    menu "Sampling & Analysis"
+        config TKADD_LOGGER_INTERVAL_S
+            int "Logger wake interval (seconds)"
+            default 600
+            range 5 86400
+
+        config TKADD_EMA_ALPHA_X100
+            int "EMA smoothing factor alpha (x100, e.g. 30 = 0.30)"
+            default 30
+            range 1 100
+
+        config TKADD_P0_PA_X10
+            int "Sea-level reference pressure (0.1 Pa, default 1013250 = 1013.25 hPa)"
+            default 1013250
+
+        config TKADD_EVENT_TEMP_DELTA_X100
+            int "Event threshold for |dT| (0.01 degC, default 150 = 1.50 C)"
+            default 150
+
+        config TKADD_EVENT_RH_DELTA_X100
+            int "Event threshold for |dRH| (0.01 %RH, default 500 = 5.00 %)"
+            default 500
+
+        config TKADD_EVENT_PRESS_DELTA_PA_X10
+            int "Event threshold for |dP| (0.1 Pa, default 2000 = 2.00 hPa)"
+            default 2000
+
+        config TKADD_CSV_OUTPUT
+            bool "Enable CSV output on Serial Monitor (for offline characterization)"
+            default n
+    endmenu
+
+endmenu

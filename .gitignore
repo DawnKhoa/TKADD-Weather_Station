@@ -1,0 +1,18 @@
+# ESP-IDF build & local config
+build/
+sdkconfig
+sdkconfig.old
+sdkconfig.defaults.local
+dependencies.lock
+managed_components/
+
+# Logs & temporary capture data
+*.log
+*.csv
+!docs/*.csv
+
+# IDE / OS
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc
