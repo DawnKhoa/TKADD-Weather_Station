@@ -15,6 +15,7 @@
 #include "humidity.h"
 #include "pressure.h"
 #include "analysis.h"
+#include "communicate.h"
 
 static const char *TAG = "tkadd_main";
 
@@ -54,6 +55,14 @@ void app_main(void)
     };
     ESP_ERROR_CHECK(analysis_init(&acfg));
 
+#ifdef CONFIG_TKADD_MODE_DEMO
+    if (communicate_wifi_init() == ESP_OK) {
+        ESP_ERROR_CHECK(communicate_webserver_start());
+    } else {
+        ESP_LOGW(TAG, "Wi-Fi skipped (check CONFIG_TKADD_WIFI_SSID)");
+    }
+#endif
+
 #ifdef CONFIG_TKADD_CSV_OUTPUT
     printf("seq,t_s,t_raw_c,t_filt_c,rh_raw,rh_filt,p_raw_hpa,p_filt_hpa,dew_c,ah_gm3,alt_m,flags\n");
 #endif
@@ -89,6 +98,10 @@ void app_main(void)
         analysis_derived_t derived = {0};
         analysis_process(&raw, &filt, &derived);
 
+#ifdef CONFIG_TKADD_MODE_DEMO
+        communicate_webserver_update(&filt, &derived);
+#endif
+
 #ifdef CONFIG_TKADD_CSV_OUTPUT
         printf("%u,%lu,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.1f,0x%02X\n",
                filt.seq,
@@ -104,8 +117,15 @@ void app_main(void)
                derived.altitude_m,
                filt.flags);
 #else
+        char ip_buf[16] = "0.0.0.0";
+        communicate_wifi_get_ip(ip_buf, sizeof(ip_buf));
+        int8_t rssi = communicate_wifi_get_rssi();
+        const char *rssi_warn = (rssi == -127) ? " [DISCONNECTED]"
+                              : (rssi < -80)   ? " [CRIT: WEAK]"
+                              : (rssi < -70)   ? " [WARN: LOW]"
+                                               : "";
         ESP_LOGI(TAG,
-                 "[#%u t=%lus] Raw(T=%.2f RH=%.2f P=%.2f) -> Filt(T=%.2f RH=%.2f P=%.2f) | Td=%.2fC AH=%.2fg/m3 Alt=%.1fm Trend=%s ev=%d",
+                 "[#%u t=%lus] Raw(T=%.2f RH=%.2f P=%.2f) -> Filt(T=%.2f RH=%.2f P=%.2f) | Td=%.2fC AH=%.2fg/m3 Alt=%.1fm Trend=%s ev=%d | WiFi=%s rssi=%d%s",
                  filt.seq,
                  (unsigned long)filt.t_rel_s,
                  raw.temp_c_x100 / 100.0,
@@ -118,7 +138,13 @@ void app_main(void)
                  derived.abs_humidity_gm3,
                  derived.altitude_m,
                  analysis_trend_str(derived.trend_3h),
-                 (filt.flags & ENV_FLAG_EVENT) ? 1 : 0);
+                 (filt.flags & ENV_FLAG_EVENT) ? 1 : 0,
+                 ip_buf,
+                 rssi,
+                 rssi_warn);
+        if (rssi != -127 && rssi < -80) {
+            ESP_LOGW(TAG, "RSSI critical (%d dBm): check DIY antenna alignment/connection", rssi);
+        }
 #endif
 
         vTaskDelay(pdMS_TO_TICKS(1915));

@@ -21,31 +21,31 @@ menu "TKADD Configuration"
     menu "GPIO Pin Assignment"
         config TKADD_I2C_SDA_GPIO
             int "I2C SDA GPIO"
-            default 14
+            default 6
 
         config TKADD_I2C_SCL_GPIO
             int "I2C SCL GPIO"
-            default 13
+            default 7
 
         config TKADD_LCD_CS_GPIO
             int "LCD CS GPIO"
-            default 8
+            default 5
 
         config TKADD_LCD_DC_GPIO
             int "LCD DC GPIO"
-            default 18
+            default 4
 
         config TKADD_LCD_RST_GPIO
             int "LCD RST GPIO"
-            default 17
+            default 3
 
         config TKADD_LCD_MOSI_GPIO
             int "LCD MOSI GPIO"
-            default 16
+            default 10
 
         config TKADD_LCD_CLK_GPIO
             int "LCD CLK GPIO"
-            default 15
+            default 8
     endmenu
 
     menu "Sampling & Analysis"
@@ -78,6 +78,25 @@ menu "TKADD Configuration"
         config TKADD_CSV_OUTPUT
             bool "Enable CSV output on Serial Monitor (for offline characterization)"
             default n
+    endmenu
+
+    menu "Wi-Fi & WebServer"
+        config TKADD_WIFI_SSID
+            string "Wi-Fi SSID"
+            default ""
+            help
+                Set in sdkconfig.defaults.local (never commit credentials to git).
+
+        config TKADD_WIFI_PASSWORD
+            string "Wi-Fi Password"
+            default ""
+            help
+                Set in sdkconfig.defaults.local (never commit credentials to git).
+
+        config TKADD_WEB_HISTORY_LEN
+            int "WebServer history ring buffer length (samples)"
+            default 60
+            range 10 180
     endmenu
 
 endmenu

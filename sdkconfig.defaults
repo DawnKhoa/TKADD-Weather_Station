@@ -1,7 +1,9 @@
-# Target & Flash (Freenove ESP32-S3 N16R8, PSRAM disabled per design)
-CONFIG_IDF_TARGET="esp32s3"
-CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
-CONFIG_SPIRAM=n
+# Target & Flash (Seeed Studio XIAO ESP32-C3, 4MB Flash)
+CONFIG_IDF_TARGET="esp32c3"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# Console over integrated USB Serial/JTAG (direct USB-C connection)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 
 # Low-power default CPU frequency (80 MHz)
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80=y
