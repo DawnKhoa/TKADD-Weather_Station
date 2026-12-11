@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "wifi_sta.c" "web_server.c"
+    SRCS "communicate.c" "ble_adv.c" "mqtt_client.c"
     INCLUDE_DIRS "include"
-    REQUIRES sensor_types analysis esp_wifi esp_netif esp_event nvs_flash esp_http_server
+    REQUIRES sensor_types esp_wifi esp_event esp_netif esp_http_server nvs_flash bt mqtt
 )

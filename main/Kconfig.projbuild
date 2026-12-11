@@ -8,44 +8,46 @@ menu "TKADD Configuration"
 
     choice TKADD_OP_MODE
         prompt "Operating Mode"
-        default TKADD_MODE_DEMO
+        default TKADD_MODE_AUTO
         help
-            Select DEMO (USB continuous + WebServer/Monitor) or LOGGER (Deep Sleep + BLE).
+            AUTO detects USB connection (USB -> DEMO, battery -> LOGGER) with zero extra wires.
 
+        config TKADD_MODE_AUTO
+            bool "AUTO (USB -> DEMO, Battery -> LOGGER)"
         config TKADD_MODE_DEMO
-            bool "DEMO (USB continuous)"
+            bool "Force DEMO (USB continuous)"
         config TKADD_MODE_LOGGER
-            bool "LOGGER (Deep Sleep)"
+            bool "Force LOGGER (Deep Sleep)"
     endchoice
 
     menu "GPIO Pin Assignment"
         config TKADD_I2C_SDA_GPIO
             int "I2C SDA GPIO"
-            default 6
+            default 14
 
         config TKADD_I2C_SCL_GPIO
             int "I2C SCL GPIO"
-            default 7
+            default 13
 
         config TKADD_LCD_CS_GPIO
             int "LCD CS GPIO"
-            default 5
+            default 8
 
         config TKADD_LCD_DC_GPIO
             int "LCD DC GPIO"
-            default 4
+            default 18
 
         config TKADD_LCD_RST_GPIO
             int "LCD RST GPIO"
-            default 3
+            default 17
 
         config TKADD_LCD_MOSI_GPIO
             int "LCD MOSI GPIO"
-            default 10
+            default 16
 
         config TKADD_LCD_CLK_GPIO
             int "LCD CLK GPIO"
-            default 8
+            default 15
     endmenu
 
     menu "Sampling & Analysis"
@@ -58,45 +60,56 @@ menu "TKADD Configuration"
             int "EMA smoothing factor alpha (x100, e.g. 30 = 0.30)"
             default 30
             range 1 100
-
-        config TKADD_P0_PA_X10
-            int "Sea-level reference pressure (0.1 Pa, default 1013250 = 1013.25 hPa)"
-            default 1013250
-
-        config TKADD_EVENT_TEMP_DELTA_X100
-            int "Event threshold for |dT| (0.01 degC, default 150 = 1.50 C)"
-            default 150
-
-        config TKADD_EVENT_RH_DELTA_X100
-            int "Event threshold for |dRH| (0.01 %RH, default 500 = 5.00 %)"
-            default 500
-
-        config TKADD_EVENT_PRESS_DELTA_PA_X10
-            int "Event threshold for |dP| (0.1 Pa, default 2000 = 2.00 hPa)"
-            default 2000
-
-        config TKADD_CSV_OUTPUT
-            bool "Enable CSV output on Serial Monitor (for offline characterization)"
-            default n
     endmenu
 
-    menu "Wi-Fi & WebServer"
+    menu "Wi-Fi & WebServer (Phase 3)"
         config TKADD_WIFI_SSID
             string "Wi-Fi SSID"
             default ""
             help
-                Set in sdkconfig.defaults.local (never commit credentials to git).
+                Set in menuconfig or sdkconfig.defaults.local (never commit credentials).
 
         config TKADD_WIFI_PASSWORD
             string "Wi-Fi Password"
             default ""
             help
-                Set in sdkconfig.defaults.local (never commit credentials to git).
+                Set in menuconfig or sdkconfig.defaults.local (never commit credentials).
 
         config TKADD_WEB_HISTORY_LEN
-            int "WebServer history ring buffer length (samples)"
+            int "WebServer RAM history ring buffer length"
             default 60
-            range 10 180
+            range 10 300
+    endmenu
+
+    menu "BLE & Deep Sleep (Phase 4)"
+        config TKADD_BLE_ADV_DURATION_MS
+            int "BLE advertising burst duration (ms)"
+            default 1500
+            range 200 10000
+    endmenu
+
+    menu "MQTT Cloud Client (v2.0)"
+        config TKADD_MQTT_ENABLE
+            bool "Enable MQTT Client + NVS offline buffer"
+            default y
+
+        config TKADD_MQTT_BROKER_URI
+            string "MQTT Broker URI"
+            default "mqtt://broker.hivemq.com:1883"
+            depends on TKADD_MQTT_ENABLE
+            help
+                Set custom broker URI in menuconfig or sdkconfig.defaults.local.
+
+        config TKADD_MQTT_TOPIC_PREFIX
+            string "MQTT Topic Prefix"
+            default "tkadd_lpenv"
+            depends on TKADD_MQTT_ENABLE
+
+        config TKADD_MQTT_PUBLISH_INTERVAL_S
+            int "MQTT publish interval in DEMO mode (seconds)"
+            default 20
+            range 5 3600
+            depends on TKADD_MQTT_ENABLE
     endmenu
 
 endmenu
